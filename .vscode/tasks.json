@@ -1,22 +1,27 @@
-{
+ {
 	"version": "2.0.0",
 	"tasks": [
 		{
 			"label": "Start MCP Atlassian (Background)",
 			"type": "shell",
-			"command": "./mcp-manager.sh",
+			"command": "bash",
 			"args": [
+				"./mcp-manager.sh",
 				"start"
 			],
 			"group": "build",
 			"isBackground": false,
-			"problemMatcher": []
+			"problemMatcher": [],
+			"options": {
+				"cwd": "${workspaceFolder}"
+			}
 		},
 		{
 			"label": "▶️ Start MCP Atlassian (Interactive)",
 			"type": "shell",
-			"command": "./mcp-manager.sh",
+			"command": "bash",
 			"args": [
+				"./mcp-manager.sh",
 				"interactive"
 			],
 			"group": {
@@ -35,40 +40,55 @@
 			"problemMatcher": [],
 			"runOptions": {
 				"runOn": "default"
+			},
+			"options": {
+				"cwd": "${workspaceFolder}"
 			}
 		},
 		{
 			"label": "Stop MCP Atlassian",
 			"type": "shell",
-			"command": "./mcp-manager.sh",
+			"command": "bash",
 			"args": [
+				"./mcp-manager.sh",
 				"stop"
 			],
 			"group": "build",
 			"isBackground": false,
-			"problemMatcher": []
+			"problemMatcher": [],
+			"options": {
+				"cwd": "${workspaceFolder}"
+			}
 		},
 		{
 			"label": "Show MCP Atlassian Logs",
 			"type": "shell",
-			"command": "./mcp-manager.sh",
+			"command": "bash",
 			"args": [
+				"./mcp-manager.sh",
 				"logs"
 			],
 			"group": "build",
 			"isBackground": true,
-			"problemMatcher": []
+			"problemMatcher": [],
+			"options": {
+				"cwd": "${workspaceFolder}"
+			}
 		},
 		{
 			"label": "MCP Atlassian Status",
 			"type": "shell",
-			"command": "./mcp-manager.sh",
+			"command": "bash",
 			"args": [
+				"./mcp-manager.sh",
 				"status"
 			],
 			"group": "build",
 			"isBackground": false,
-			"problemMatcher": []
+			"problemMatcher": [],
+			"options": {
+				"cwd": "${workspaceFolder}"
+			}
 		}
 	]
 }
