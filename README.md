@@ -1,99 +1,113 @@
-# MCP Atlassian Server
+# MCP Atlassian - Integración con Jira y Confluence
 
-Servidor MCP para integrar Jira y Confluence con herramientas de IA como GitHub Copilot.
+Este proyecto me permitió conectar GitHub Copilot con Jira y Confluence usando el Model Context Protocol. La idea era simple: quería consultar mis tickets de Jira directamente desde VS Code, sin abrir el navegador.
 
-## ⚡ Inicio Rápido
+## ¿Por qué hice esto?
 
-### 1. Abrir en Dev Container
-En VS Code: `Ctrl+Shift+P` → "Dev Containers: Reopen in Container"
-*(La configuración se ejecuta automáticamente)*
+Me cansé de:
+- Salir de VS Code para buscar un ticket
+- Abrir Confluence cada vez que necesitaba ver documentación  
+- Recordar la sintaxis de JQL
+- Cambiar de contexto constantemente
 
-**Si hay problemas con extensiones:**
-- Usa la configuración minimal: `.devcontainer/devcontainer-minimal.json`
-- Instala manualmente GitHub Copilot desde el marketplace de VS Code
+Ahora hago todo desde el editor, preguntándole a Copilot en lenguaje natural.
 
-### 2. Configurar Credenciales
-Edita el archivo `.env` con tus credenciales de Atlassian:
+## Cómo funciona
 
-```bash
-# Obtén tu API token en: https://id.atlassian.com/manage-profile/security/api-tokens
-
-JIRA_URL=https://tu-dominio.atlassian.net
-JIRA_USERNAME=tu-email@ejemplo.com
-JIRA_API_TOKEN=tu-api-token
-
-CONFLUENCE_URL=https://tu-dominio.atlassian.net/wiki
-CONFLUENCE_USERNAME=tu-email@ejemplo.com  
-CONFLUENCE_API_TOKEN=tu-api-token
+```
+GitHub Copilot Chat → MCP Server (Docker) → Jira/Confluence APIs
 ```
 
-### 3. Iniciar Servidor
+El servidor MCP traduce mis consultas en lenguaje natural a llamadas API de Atlassian.
+
+## Qué puedo hacer
+
+**Jira:**
+- Ver tickets asignados
+- Buscar bugs/tareas
+- Crear tickets
+- Actualizar estados
+- Agregar comentarios
+
+**Confluence:**
+- Buscar documentación
+- Ver páginas
+- Crear contenido
+
+## Cómo usarlo
+
+### 1. Clonar
+```bash
+git clone https://github.com/felucchesi85/mcp-atlassian.git
+cd mcp-atlassian
+```
+
+### 2. Configurar credenciales
+
+Copiar y editar el `.env`:
+```bash
+cp .env.example .env
+```
+
+Agregar tus datos (obtener token en https://id.atlassian.com/manage-profile/security/api-tokens):
+```bash
+JIRA_URL=https://tu-dominio.atlassian.net
+JIRA_USERNAME=tu-email@ejemplo.com
+JIRA_API_TOKEN=tu-token
+
+CONFLUENCE_URL=https://tu-dominio.atlassian.net/wiki
+CONFLUENCE_USERNAME=tu-email@ejemplo.com
+CONFLUENCE_API_TOKEN=tu-token
+```
+
+### 3. Levantar el servidor
+
+```bash
+docker run --rm -d --name mcp-atlassian -p 9000:9000 --env-file .env ghcr.io/sooperset/mcp-atlassian:latest --transport sse --port 9000 -v
+```
+
+O usar el script:
 ```bash
 ./mcp-manager.sh start
 ```
 
-### 4. Iniciar agente mcp 
+### 4. Usar desde VS Code
 
-Iniciar la conexión con el servicio en: [mcp.json](./.vscode/mcp.json)
+Abrí Copilot Chat y preguntá:
+```
+"¿Tengo tickets asignados?"
+"Busca docs sobre API en Confluence"
+"Crea un bug en JPA"
+```
 
-![alt text](https://code.visualstudio.com/assets/docs/copilot/chat/mcp-servers/mcp-server-config-lenses.png)
-
-### 5. Usar con GitHub Copilot
-El servidor MCP está preconfigurado automáticamente. Una vez iniciado, usa **GitHub Copilot Chat** en modo Agent.
-
-
-
-## Uso con VS Code
-
-### Tareas Disponibles
-Usa `Ctrl+Shift+P` → "Tasks: Run Task" para ejecutar:
-- **Start MCP Atlassian (Background)** - Iniciar servidor en segundo plano
-- **Start MCP Atlassian (Interactive)** - Iniciar servidor en modo interactivo
-- **Stop MCP Atlassian** - Detener servidor
-- **Show MCP Atlassian Logs** - Mostrar logs del servidor
-- **MCP Atlassian Status** - Ver estado del contenedor
-
-### Comandos Manuales
+## Comandos
 
 ```bash
-./mcp-manager.sh start    # Iniciar servidor
-./mcp-manager.sh stop     # Detener servidor  
+./mcp-manager.sh start    # Iniciar
+./mcp-manager.sh stop     # Detener  
 ./mcp-manager.sh status   # Ver estado
 ./mcp-manager.sh logs     # Ver logs
 ```
 
-## 🔧 Solución de Problemas
+## Seguridad
 
-### Configuración Automática
-El Dev Container incluye un sistema de configuración automática que:
+El `.env` nunca se sube (está en `.gitignore`). Si tu token se compromete, revocalo en:
+https://id.atlassian.com/manage-profile/security/api-tokens
 
-1. **Instala dos2unix** automáticamente
-2. **Corrige terminaciones de línea** en todos los scripts (`.sh`)
-3. **Establece permisos** de ejecución correctos
-4. **Ejecuta setup** del proyecto
+## Problemas comunes
 
+**No levanta:** Verificá que Docker esté corriendo (`docker ps`)
 
-## ¿Qué puedes hacer?
+**No aparece en VS Code:** Verificá que el servidor esté up (`curl http://localhost:9000/healthz`)
 
-Una vez que el servidor esté ejecutándose, puedes usar **GitHub Copilot Chat** con comandos como:
-- "Busca mis últimos tickets en Jira"
-- "Crea un ticket de bug en el proyecto X"  
-- "Busca documentación sobre Y en Confluence"
-- "Actualiza el estado del ticket Z"
-- "Muestra los issues asignados a mí"
-- "Crea una página en Confluence con la documentación del proyecto"
+**Error 401/403:** Revisá el token y email en `.env`
 
-El servidor estará disponible en http://localhost:9000
+## Referencias
 
-## 📋 Archivos de Configuración
-
-- `.devcontainer/devcontainer.json` - Configuración automática MCP para Dev Container
-- `.vscode/mcp.json` - Configuración estándar del workspace MCP
-- `.vscode/tasks.json` - Tareas de VS Code para gestionar el servidor
-- `bootstrap.sh` - Script de configuración inicial automática
-- `setup.sh` - Configuración específica del proyecto
-
-## 📚 Referencias
-
-- [VS Code MCP Documentation](https://code.visualstudio.com/docs/copilot/chat/mcp-servers)
 - [Model Context Protocol](https://modelcontextprotocol.io/)
+- [MCP Atlassian Original](https://github.com/sooperset/mcp-atlassian)
+- [Jira API](https://developer.atlassian.com/cloud/jira/platform/rest/v3/)
+
+---
+
+**Fernando Lucchesi** - [@felucchesi85](https://github.com/felucchesi85)
